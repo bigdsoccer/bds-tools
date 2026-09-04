@@ -472,6 +472,56 @@ textarea.code-output {
 </div>
 
 <script>
+var HEADSHOTS = {
+  "Urhoghide": "https://american-soccer-analysis-headshots.s3.amazonaws.com/player_headshots/4JMAoR9lqK.png",
+  "Abubakar": "https://american-soccer-analysis-headshots.s3.amazonaws.com/player_headshots/odMXRO3xqY.png",
+  "Binyamin": "https://american-soccer-analysis-headshots.s3.amazonaws.com/player_headshots/Oa5wd4DXq1.png",
+  "Delgado": "https://american-soccer-analysis-headshots.s3.amazonaws.com/player_headshots/raMyrEDR5d.png",
+  "Musa": "https://american-soccer-analysis-headshots.s3.amazonaws.com/player_headshots/315VPR6vQ9.png",
+  "Moreno": "https://american-soccer-analysis-headshots.s3.amazonaws.com/player_headshots/4wM4JmKAqj.png",
+  "Julio": "https://american-soccer-analysis-headshots.s3.amazonaws.com/player_headshots/EGMPnReVqa.png",
+  "Cappis": "https://american-soccer-analysis-headshots.s3.amazonaws.com/player_headshots/N6MmKBXeqE.png",
+  "Johansson": "https://american-soccer-analysis-headshots.s3.amazonaws.com/player_headshots/0x5gWWz757.png",
+  "Simmonds": "https://american-soccer-analysis-headshots.s3.amazonaws.com/player_headshots/kRQawPbO5K.png",
+  "Ramiro": "https://american-soccer-analysis-headshots.s3.amazonaws.com/player_headshots/KAqBjgDAqb.png",
+  "Moore": "https://american-soccer-analysis-headshots.s3.amazonaws.com/player_headshots/0x5g2pW7M7.png",
+  "Valiente": "https://american-soccer-analysis-headshots.s3.amazonaws.com/player_headshots/gpMOLX225z.png",
+  "Farrington": "https://american-soccer-analysis-headshots.s3.amazonaws.com/player_headshots/odMXGL8JQY.png",
+  "Ibeagha": "https://american-soccer-analysis-headshots.s3.amazonaws.com/player_headshots/odMX8xmrMY.png",
+  "Swann": "https://american-soccer-analysis-headshots.s3.amazonaws.com/player_headshots/eVq3y3LXMW.png",
+  "Sarver": "https://american-soccer-analysis-headshots.s3.amazonaws.com/player_headshots/wvq9eXy3qW.png",
+  "Collodi": "https://american-soccer-analysis-headshots.s3.amazonaws.com/player_headshots/0x5g2mYrM7.png",
+  "Norris": "https://american-soccer-analysis-headshots.s3.amazonaws.com/player_headshots/Oa5wdxN9q1.png",
+  "Sirois": "https://american-soccer-analysis-headshots.s3.amazonaws.com/player_headshots/4wM4JxWpqj.png",
+  "Daniel": "https://american-soccer-analysis-headshots.s3.amazonaws.com/player_headshots/NPqxeGOZQ9.png",
+  "Kaick": "https://american-soccer-analysis-headshots.s3.amazonaws.com/player_headshots/e7Mz0EpXqr.png",
+  "Kamungo": "https://american-soccer-analysis-headshots.s3.amazonaws.com/player_headshots/e7MzZ63OMr.png",
+  "Garcia": "https://american-soccer-analysis-headshots.s3.amazonaws.com/player_headshots/Xj5Y4dAlMb.png",
+  "Job": "https://american-soccer-analysis-headshots.s3.amazonaws.com/player_headshots/Xj5Y4dAlMb.png",
+  "Holstad": "https://american-soccer-analysis-headshots.s3.amazonaws.com/player_headshots/Xj5Y4dAlMb.png",
+  "Scabin": "https://american-soccer-analysis-headshots.s3.amazonaws.com/player_headshots/Xj5Y4dAlMb.png",
+  "Baran": "https://american-soccer-analysis-headshots.s3.amazonaws.com/player_headshots/Xj5Y4dAlMb.png",
+  "Newman": "https://american-soccer-analysis-headshots.s3.amazonaws.com/player_headshots/Xj5Y4dAlMb.png",
+  "Starnes": "https://american-soccer-analysis-headshots.s3.amazonaws.com/player_headshots/Xj5Y4dAlMb.png",
+  "Torquato": "https://american-soccer-analysis-headshots.s3.amazonaws.com/player_headshots/Xj5Y4dAlMb.png",
+  "Alvaro": "https://american-soccer-analysis-headshots.s3.amazonaws.com/player_headshots/Xj5Y4dAlMb.png",
+  "Louis": "https://american-soccer-analysis-headshots.s3.amazonaws.com/player_headshots/Xj5Y4dAlMb.png",
+  "_default": "https://american-soccer-analysis-headshots.s3.amazonaws.com/player_headshots/Xj5Y4dAlMb.png"
+};
+
+function getHeadshot(name) {
+  if (!name) return HEADSHOTS["_default"];
+  var parts = name.trim().split(" ");
+  var last = parts[parts.length - 1];
+  // Try exact match first, then case-insensitive
+  if (HEADSHOTS[last]) return HEADSHOTS[last];
+  var keys = Object.keys(HEADSHOTS);
+  for (var i = 0; i < keys.length; i++) {
+    if (keys[i].toLowerCase() === last.toLowerCase()) return HEADSHOTS[keys[i]];
+  }
+  return HEADSHOTS["_default"];
+}
+
 function switchFormation(val) {
   var sections = document.querySelectorAll('.formation-section');
   for (var i = 0; i < sections.length; i++) {
@@ -505,7 +555,9 @@ function pill(pos, name, type, cap) {
     def:    'background:#f0f4f9;border:2px solid #002B5C;',
     gk:     'background:#f2f2f2;border:2px solid #444;color:#333;'
   };
-  return '<div style="border-radius:999px;padding:10px 8px;' + s[type] + 'font-size:12px;color:#002B5C;line-height:1.3;box-shadow:0 4px 10px rgba(0,0,0,.08);text-align:center;">' + pos + '<br><strong style="font-size:13px;">' + (cap ? capBadge() : '') + (name || pos) + '</strong></div>';
+  var imgUrl = getHeadshot(name);
+  var img = '<img src="' + imgUrl + '" alt="' + (name || pos) + '" style="width:48px;height:48px;border-radius:50%;object-fit:cover;object-position:top;margin:0 auto 4px;display:block;border:2px solid rgba(0,43,92,.15);">';
+  return '<div style="border-radius:16px;padding:8px 6px 10px;' + s[type] + 'font-size:12px;color:#002B5C;line-height:1.3;box-shadow:0 4px 10px rgba(0,0,0,.08);text-align:center;">' + img + '<span style="font-size:10px;opacity:.7;">' + pos + '</span><br><strong style="font-size:12px;">' + (cap ? capBadge() : '') + (name || pos) + '</strong></div>';
 }
 
 function row(cls, pills) {
