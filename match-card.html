@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MLS Match Card</title>
+<style>
+body{margin:0;padding:16px;background:#e9eaee;font-family:Arial,Helvetica,sans-serif;color:#111;text-align:center}
+select,button{font-size:16px;padding:8px;margin:4px;max-width:100%}
+canvas{width:100%;max-width:540px;height:auto;background:#fff;display:block;margin:12px auto}
+</style>
+</head>
+<body>
+<select id="team" aria-label="Team"></select>
+<select id="season" aria-label="Season"></select>
+<select id="match" aria-label="Match"></select>
+<button id="save" disabled>Download PNG</button>
+<div id="status">Loading...</div>
+<canvas id="card" width="1080" height="1350"></canvas>
+<script>
+var API="https://weathered-lab-7ef7.22b7b2fsj8.workers.dev/mls/";
+var FCD="mKAqBBmqbg",HC="#B8123E",AC="#14294F";
+var teams={},players={},games=[],run=0;
+function $(id){return document.getElementById(id);}
+var teamSel=$("team"),seasonSel=$("season"),matchSel=$("match"),save=$("save"),cv=$("card"),g=cv.getContext("2d");
+function status(t){$("status").textContent=t;}
+function get(p){return fetch(API+p).then(function(r){if(!r.ok){throw new Error("Data request failed ("+r.status+")");}return r.json();});}
+function allPlayers(off){return get("players?offset="+off).then(function(rows){rows.forEach(function(p){players[p.player_id]=p.player_name;});if(rows.length===1000){return allPlayers(off+1000);}});}
+function opt(sel,v,t){var o=document.createElement("option");o.value=v;o.textContent=t;sel.appendChild(o);}
+function day(d,shift){var x=new Date(d.getTime()+shift*86400000);return x.toISOString().slice(0,10);}
+function when(s){return new Date(s.replace(" UTC","Z").replace(" ","T"));}
+function nice(s){return when(s).toLocaleDateString("en-US",{timeZone:"America/Chicago",month:"short",day:"numeric",year:"numeric"});}
+function name(id){return teams[id]?teams[id].team_name:id;}
+function abbr(id){return teams[id]?teams[id].team_abbreviation:id;}
+function clear(){g.fillStyle="#fff";g.fillRect(0,0,1080,1350);save.disabled=true;}
+
+var LOGOS="https://american-soccer-analysis-headshots.s3.amazonaws.com/club_logos/",logos={};
+function logo(id){return new Promise(function(done){if(logos[id]){return done();}var i=new Image();i.crossOrigin="anonymous";i.onload=function(){logos[id]=i;done();};i.onerror=function(){done();};i.src=LOGOS+id+".png";});}
+function badge(id,x,y,s){var i=logos[id];if(!i){return;}var k=s/Math.max(i.width,i.height),w=i.width*k,h=i.height*k;g.drawImage(i,x+(s-w)/2,y+(s-h)/2,w,h);}
+function nameFit(t,x,y,max,c,al){var s=38;g.font="bold "+s+"px Arial";while(g.measureText(t).width>max&&s>20){s--;g.font="bold "+s+"px Arial";}text(t,x,y,s,c,al,true);}
+function loadGames(){
+  var mine=++run,y=seasonSel.value;clear();matchSel.innerHTML="";status("Loading matches...");
+  return get("games/xgoals?team_id="+teamSel.value+"&start_date="+y+"-01-01&end_date="+y+"-12-31").then(function(rows){
+    if(mine!==run){return;}
+    games=rows.sort(function(a,b){return when(b.date_time_utc)-when(a.date_time_utc);});
+    games.forEach(function(m,i){opt(matchSel,i,nice(m.date_time_utc)+": "+abbr(m.home_team_id)+" "+m.home_goals+"-"+m.away_goals+" "+abbr(m.away_team_id));});
+    if(!games.length){status("No matches found for that season.");return;}
+    return loadMatch();
+  }).catch(fail);
+}
+function fail(e){status(e.message+". Try reloading the page.");}
+
+function loadMatch(){
+  var mine=++run,m=games[matchSel.value],h=m.home_team_id,a=m.away_team_id,d=when(m.date_time_utc);
+  var q="&split_by_games=true&start_date="+day(d,-1)+"&end_date="+day(d,1);
+  clear();status("Building card...");
+  function only(rows){return rows.filter(function(r){return r.game_id===m.game_id;});}
+  return Promise.all([
+    get("teams/xgoals?team_id="+h+q),get("teams/xpass?team_id="+h+q),
+    get("players/xgoals?team_id="+h+q),get("players/xgoals?team_id="+a+q),
+    get("players/goals-added?above_replacement=false&team_id="+h+q),get("players/goals-added?above_replacement=false&team_id="+a+q),
+    logo(h),logo(a)
+  ]).then(function(r){
+    if(mine!==run){return;}
+    draw(m,only(r[0])[0],only(r[1])[0],[only(r[2]),only(r[3])],[only(r[4]),only(r[5])]);
+    save.disabled=false;status("");
+  }).catch(fail);
+}
+
+function text(t,x,y,size,color,align,bold){g.fillStyle=color||"#111";g.textAlign=align||"center";g.font=(bold?"bold ":"")+size+"px Arial";g.fillText(t,x,y);}
+function fit(t,x,y,size,max,color){g.font="bold "+size+"px Arial";while(g.measureText(t).width>max){size--;g.font="bold "+size+"px Arial";}text(t,x,y,size,color,"center",true);}
+function rect(x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h);}
+function sot(rows){var n=0,ok=rows.length>0;rows.forEach(function(r){if(typeof r.shots_on_target!=="number"){ok=false;}else{n+=r.shots_on_target;}});return ok?n:null;}
+function defense(rows){
+  var list=rows.map(function(r){
+    var v=0,n=0;(r.data||[]).forEach(function(x){if(x.action_type==="Interrupting"){v+=x.goals_added_above_avg;n+=x.count_actions;}});
+    return {name:players[r.player_id]||r.player_id,v:v,n:n,min:r.minutes_played};
+  });
+  var total=0,count=0;list.forEach(function(p){total+=p.v;count+=p.n;});
+  list.sort(function(x,y){return y.v-x.v;});
+  return {total:total,count:count,top:list.slice(0,5),any:list.length>0};
+}
+function signed(v){return (v>0?"+":"")+v.toFixed(2);}
+
+function draw(m,tx,tp,px,ga){
+  var h=m.home_team_id,a=m.away_team_id;
+  clear();
+  rect(0,0,540,12,HC);rect(540,0,540,12,AC);
+  text(nice(m.date_time_utc),540,62,28,"#666");
+  badge(h,165,30,80);badge(a,835,30,80);fit(name(h),215,155,38,390,HC);fit(name(a),865,155,38,390,AC);
+  text(m.home_goals+" - "+m.away_goals,540,165,92,"#111","center",true);
+  text(m.home_team_xgoals.toFixed(2)+"  xG  "+m.away_team_xgoals.toFixed(2),540,220,34,"#333");
+
+  text("TEAM COMPARISON",540,292,30,"#111","center",true);
+  var rows=[["Expected goals",m.home_team_xgoals,m.away_team_xgoals,2]];
+  if(tx){rows.push(["Shots",tx.shots_for,tx.shots_against,0]);}
+  var s0=sot(px[0]),s1=sot(px[1]);
+  if(s0!==null&&s1!==null){rows.push(["Shots on target",s0,s1,0]);}
+  if(tp){
+    rows.push(["Passes",tp.attempted_passes_for,tp.attempted_passes_against,0]);
+    rows.push(["Pass completion %",tp.pass_completion_percentage_for*100,tp.pass_completion_percentage_against*100,1]);
+    rows.push(["Passes over expected",tp.passes_completed_over_expected_for,tp.passes_completed_over_expected_against,1]);
+  }
+  var y=340;
+  rows.forEach(function(r){
+    text(r[0],540,y,26,"#555");
+    text(r[1].toFixed(r[3]),60,y,32,HC,"left",true);text(r[2].toFixed(r[3]),1020,y,32,AC,"right",true);
+    var x=Math.abs(r[1]),z=Math.abs(r[2]),share=(x+z)?x/(x+z):0.5;
+    if(r[0]!=="Passes over expected"){rect(60,y+14,960*share-3,10,HC);rect(60+960*share+3,y+14,960*(1-share)-3,10,AC);}
+    y+=76;
+  });
+
+  text("DEFENSE: WHO BROKE UP PLAY",540,830,30,"#111","center",true);
+  text("Interrupting goals added (g+) vs. position average, outfield players",540,866,22,"#666");
+  var d=[defense(ga[0]),defense(ga[1])];
+  var max=0.01;d.forEach(function(t){t.top.forEach(function(p){max=Math.max(max,Math.abs(p.v));});});
+  [h,a].forEach(function(id,i){
+    var t=d[i],x=i?570:60,c=i?AC:HC;
+    if(!t.any){text("No data yet",x+225,980,26,"#666");return;}
+    text(abbr(id)+"  "+signed(t.total),x,924,34,c,"left",true);
+    text(t.count+" interrupting actions",x+450,924,22,"#666","right");
+    t.top.forEach(function(p,j){
+      var py=980+j*64;
+      text(p.name,x,py,25,"#111","left");text(signed(p.v),x+450,py,25,c,"right",true);
+      rect(x,py+12,450,8,"#eee");rect(x,py+12,450*Math.abs(p.v)/max,8,p.v<0?"#999":c);
+    });
+  });
+  text("Data: American Soccer Analysis",540,1318,24,"#666");
+}
+
+save.addEventListener("click",function(){
+  var m=games[matchSel.value];
+  cv.toBlob(function(b){var l=document.createElement("a");l.href=URL.createObjectURL(b);l.download="match-card-"+day(when(m.date_time_utc),0)+".png";document.body.appendChild(l);l.click();document.body.removeChild(l);});
+});
+teamSel.addEventListener("change",loadGames);
+seasonSel.addEventListener("change",loadGames);
+matchSel.addEventListener("change",loadMatch);
+
+clear();
+var now=new Date().getFullYear();
+for(var y=now;y>=2024;y--){opt(seasonSel,y,y);}
+if(now>2026){seasonSel.value="2026";}
+Promise.all([get("teams"),allPlayers(0)]).then(function(r){
+  r[0].sort(function(a,b){return a.team_name.localeCompare(b.team_name);}).forEach(function(t){teams[t.team_id]=t;opt(teamSel,t.team_id,t.team_name);});
+  teamSel.value=FCD;return loadGames();
+}).catch(fail);
+</script>
+</body>
+</html>

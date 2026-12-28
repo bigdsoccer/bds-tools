@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Match graphics example</title>
+<style>body{margin:0;padding:12px;background:#e9eaee;font-family:Arial,sans-serif;text-align:center}
+canvas{width:100%;max-width:540px;display:block;margin:0 auto;background:#fff}button{font-size:16px;padding:10px 16px;margin:8px 0 28px}</style></head>
+<body><div id="out"></div>
+<script>
+var D={"hid": "mKAqBBmqbg", "aid": "wvq9B9wQWn", "home": "FC Dallas", "away": "St. Louis City SC", "ha": "FCD", "aa": "STL", "score": [0, 2], "date": "Dec 6, 2026", "shots": [[1, 1, 9, 86.1, 74.6, 0.028, 0, 0, 0, "Alexandru Matan"], [0, 1, 39, 90.2, 57, 0.192, 0, 0, 0, "Petar Musa"], [0, 1, 45, 81.6, 37.4, 0.068, 0, 0, 1, "Herman Johansson"], [1, 2, 55, 92.6, 49.1, 0.175, 0, 0, 0, "Lukas MacNaughton"], [1, 2, 55, 86.3, 46.7, 0.005, 0, 0, 0, "Rafael Navarro"], [1, 2, 57, 85.8, 42.8, 0.09, 0, 0, 0, "Conrad Wallem"], [0, 2, 60, 87.4, 46.8, 0.101, 0, 0, 0, "Nolan Norris"], [1, 2, 71, 82, 39.2, 0.094, 0, 0, 1, "Alexandru Matan"], [1, 2, 72, 81.8, 53.4, 0.09, 0.759, 0, 0, "Timo Baumgartl"], [1, 2, 72, 98.3, 54.4, 0.791, 0.836, 1, 0, "Dante Polvara"], [1, 2, 80, 84.5, 37.8, 0.097, 0.153, 0, 0, "Damion Downs"], [1, 2, 81, 87.2, 51.9, 0.028, 0, 0, 0, "Chris Durkin"], [1, 2, 81, 95.5, 57.5, 0.165, 0.203, 0, 0, "Timo Baumgartl"], [1, 2, 81, 88, 40.1, 0.133, 0.523, 1, 0, "Simon Becher"], [0, 2, 84, 84.4, 62.8, 0.095, 0.076, 0, 0, "Petar Musa"], [0, 2, 84, 89.4, 43.5, 0.207, 0, 0, 0, "Sam Sarver"], [0, 2, 94, 73.7, 41.9, 0.058, 0, 0, 0, "Logan Farrington"], [0, 2, 95, 95.1, 35.6, 0.038, 0, 0, 1, "Logan Farrington"], [0, 2, 95, 91.8, 42.1, 0.086, 0, 0, 0, "Bernard Kamungo"], [0, 2, 98, 76.8, 59.4, 0.047, 0.03, 0, 0, "Herman Johansson"], [1, 2, 100, 92.3, 31.7, 0.066, 0.077, 0, 0, "Alexandru Matan"], [0, 2, 102, 75.5, 60.9, 0.019, 0, 0, 1, "Santiago Moreno"]], "flow": [[1, 0, 0.0, 0.0], [1, 1, 0.009, -0.001], [1, 2, 0.029, 0.013], [1, 3, -0.021, 0.002], [1, 4, 0.011, 0.006], [1, 5, 0.039, 0.089], [1, 6, -0.001, 0.013], [1, 7, 0.008, 0.024], [1, 8, -0.001, 0.001], [1, 9, -0.015, 0.031], [1, 10, 0.017, 0.016], [1, 11, -0.001, -0.011], [1, 12, -0.001, 0.009], [1, 13, -0.023, -0.017], [1, 14, 0.002, -0.008], [1, 15, 0.022, 0.018], [1, 16, 0.009, 0.0], [1, 17, 0.008, 0.0], [1, 18, -0.003, 0.003], [1, 19, -0.003, 0.002], [1, 20, 0.003, 0.002], [1, 21, 0.012, -0.033], [1, 22, -0.018, 0.076], [1, 23, 0.108, -0.067], [1, 24, -0.04, 0.059], [1, 25, 0.01, -0.002], [1, 26, 0.009, -0.004], [1, 27, 0.036, 0.011], [1, 28, -0.007, 0.014], [1, 29, 0.007, -0.001], [1, 30, 0.015, 0.003], [1, 31, 0.019, 0.049], [1, 32, -0.013, 0.013], [1, 33, -0.005, 0.007], [1, 34, 0.006, 0.03], [1, 35, 0.0, 0.001], [1, 36, 0.02, -0.003], [1, 37, -0.001, 0.001], [1, 38, 0.066, 0.068], [1, 39, 0.16, 0.007], [1, 40, 0.001, 0.0], [1, 41, 0.002, 0.001], [1, 42, 0.0, 0.001], [1, 43, 0.002, -0.002], [1, 44, 0.006, -0.01], [1, 45, 0.092, 0.031], [1, 46, 0.034, 0.012], [1, 47, 0.0, 0.0], [1, 48, 0.002, 0.0], [1, 49, 0.0, 0.0], [2, 49, -0.003, 0.0], [2, 50, 0.008, 0.008], [2, 51, 0.01, 0.01], [2, 52, -0.013, 0.002], [2, 53, 0.008, 0.004], [2, 54, -0.003, 0.031], [2, 55, -0.22, 0.077], [2, 56, 0.008, -0.037], [2, 57, -0.008, 0.082], [2, 58, 0.012, 0.003], [2, 59, 0.014, -0.012], [2, 60, 0.073, -0.006], [2, 61, -0.004, -0.004], [2, 62, 0.061, -0.059], [2, 63, 0.004, -0.021], [2, 64, -0.001, 0.007], [2, 65, -0.007, 0.008], [2, 66, -0.04, 0.082], [2, 67, 0.0, 0.0], [2, 68, 0.0, 0.0], [2, 69, 0.0, 0.0], [2, 70, 0.0, 0.0], [2, 71, 0.034, 0.037], [2, 72, 0.0, 0.132], [2, 73, 0.0, 0.0], [2, 74, 0.012, 0.028], [2, 75, 0.0, -0.007], [2, 76, 0.001, 0.003], [2, 77, 0.05, -0.023], [2, 78, 0.003, -0.009], [2, 79, -0.012, 0.002], [2, 80, 0.0, 0.123], [2, 81, -0.01, 0.196], [2, 82, 0.01, 0.008], [2, 83, 0.006, 0.023], [2, 84, 0.097, -0.03], [2, 85, -0.002, -0.001], [2, 86, -0.006, 0.025], [2, 87, 0.015, 0.046], [2, 88, 0.002, 0.0], [2, 89, 0.001, 0.0], [2, 90, 0.0, 0.0], [2, 91, 0.045, 0.01], [2, 92, 0.011, -0.027], [2, 93, 0.064, -0.024], [2, 94, 0.009, 0.004], [2, 95, 0.096, -0.063], [2, 96, -0.003, 0.01], [2, 97, 0.011, -0.006], [2, 98, 0.085, -0.044], [2, 99, 0.028, 0.096], [2, 100, 0.013, 0.01], [2, 101, 0.015, -0.001], [2, 102, 0.03, -0.053], [2, 103, 0.03, 0.02], [2, 104, -0.001, -0.002]], "team": [[0.91, 10, 2, 52.1, 452, 73, -14.14, 2, 17], [1.76, 12, 6, 47.9, 415, 70.1, -12.94, 6, 19]], "moments": [["red", 2, 69, 0], ["goal", 2, 72, 1], ["goal", 2, 81, 1]], "defs": [[0, "Nolan Norris", 0.093, 15], [0, "Christian Cappis", 0.076, 3], [0, "Logan Farrington", 0.068, 3], [0, "Joaquín Valiente", 0.062, 8], [0, "Herman Johansson", 0.046, 11], [0, "Shaq Moore", 0.043, 10], [0, "Osaze Urhoghide", 0.04, 11], [0, "Daniel Job", 0.027, 3], [0, "Ran Binyamin", 0.009, 6], [0, "Kaick", 0.002, 8], [0, "Bernard Kamungo", 0, 1], [0, "Daniel", -0.003, 1], [0, "Sam Sarver", -0.007, 1], [0, "Ramiro", -0.196, 11], [1, "Roman Bürki", 0.086, 3], [1, "Chris Durkin", 0.067, 10], [1, "Daniel Edelman", 0.065, 19], [1, "Tomas Totland", 0.047, 7], [1, "Rafael Navarro", 0.046, 5], [1, "Alexandru Matan", 0.046, 4], [1, "Dante Polvara", 0.045, 9], [1, "Conrad Wallem", 0.014, 6], [1, "Damion Downs", 0.012, 2], [1, "Lukas MacNaughton", 0.001, 12], [1, "Timo Baumgartl", -0.009, 5], [1, "Fallou Fall", -0.056, 3], [1, "Simon Becher", -0.123, 5]]};
+var HC="#B8123E",AC="#14294F",C=[HC,AC],g;
+function text(t,x,y,s,c,al,b){g.fillStyle=c||"#111";g.textAlign=al||"center";g.font=(b?"bold ":"")+s+"px Arial";g.fillText(t,x,y);}
+function rect(x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h);}
+function line(x1,y1,x2,y2,c,w){g.strokeStyle=c;g.lineWidth=w||2;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();}
+function circ(x,y,r,fill,stroke,dash){g.beginPath();g.arc(x,y,r,0,7);if(fill){g.fillStyle=fill;g.fill();}if(stroke){g.strokeStyle=stroke;g.lineWidth=3;g.setLineDash(dash?[5,5]:[]);g.stroke();g.setLineDash([]);}}
+var LOGOS="https://american-soccer-analysis-headshots.s3.amazonaws.com/club_logos/",logos={};
+function logo(id){return new Promise(function(done){if(logos[id]){return done();}var i=new Image();i.crossOrigin="anonymous";i.onload=function(){logos[id]=i;done();};i.onerror=function(){done();};i.src=LOGOS+id+".png";});}
+function badge(id,x,y,s){var i=logos[id];if(!i){return;}var k=s/Math.max(i.width,i.height),w=i.width*k,h=i.height*k;g.drawImage(i,x+(s-w)/2,y+(s-h)/2,w,h);}
+function nameFit(t,x,y,max,c,al){var s=38;g.font="bold "+s+"px Arial";while(g.measureText(t).width>max&&s>20){s--;g.font="bold "+s+"px Arial";}text(t,x,y,s,c,al,true);}
+function card(title,file,height,draw){
+  var c=document.createElement("canvas");c.width=1080;c.height=height;g=c.getContext("2d");
+  rect(0,0,1080,height,"#fff");rect(0,0,540,12,HC);rect(540,0,540,12,AC);
+  var a=logos[D.hid]?150:60,b=logos[D.aid]?930:1020;badge(D.hid,56,40,82);badge(D.aid,942,40,82);nameFit(D.home,a,94,450-a,HC,"left");nameFit(D.away,b,94,b-630,AC,"right");
+  text(D.score[0]+" - "+D.score[1],540,88,60,"#111","center",true);
+  text(D.date,540,128,24,"#666");text(title,540,190,34,"#111","center",true);
+  draw();
+  text("Data: American Soccer Analysis",540,height-28,22,"#666");
+  var b=document.createElement("button");b.textContent="Download PNG";
+  b.onclick=function(){c.toBlob(function(x){var a=document.createElement("a");a.href=URL.createObjectURL(x);a.download=file+".png";document.body.appendChild(a);a.click();a.remove();});};
+  document.getElementById("out").appendChild(c);document.getElementById("out").appendChild(b);
+}
+Promise.all([logo(D.hid),logo(D.aid)]).then(function(){
+card("SHOT MAP","shot-map",1080,function(){
+  var X=60,Y=230,W=960,H=640;
+  g.strokeStyle="#888";g.lineWidth=2;g.strokeRect(X,Y,W,H);line(540,Y,540,Y+H,"#888");circ(540,Y+H/2,87,null,"#888");
+  [0,1].forEach(function(s){var bx=s?X:X+W-151,sx=s?X:X+W-50;g.strokeStyle="#888";g.lineWidth=2;g.strokeRect(bx,Y+H*0.211,151,H*0.578);g.strokeRect(sx,Y+H*0.368,50,H*0.264);});
+  D.shots.slice().sort(function(a,b){return b[5]-a[5];}).forEach(function(q){
+    var s=q[0],px=X+W*(s?100-q[3]:q[3])/100,py=Y+H*(s?q[4]:100-q[4])/100,r=8+34*Math.sqrt(q[5]);
+    var goal=q[7],blocked=q[8],saved=!goal&&q[6]>0;
+    circ(px,py,r,goal?C[s]:(saved?(s?"rgba(20,41,79,.35)":"rgba(184,18,62,.35)"):null),C[s],blocked);
+  });
+  text(D.ha+" attacks \u2192",1020,Y+H+36,22,HC,"right",true);text("\u2190 "+D.aa+" attacks",60,Y+H+36,22,AC,"left",true);
+  [["Goal","#555",false],["Saved","#bbb",false],["Off target",null,false],["Blocked",null,true]].forEach(function(k,i){var x=250+i*170;circ(x,940,12,k[1],"#555",k[2]);text(k[0],x+22,948,22,"#333","left");});
+  text("Bigger circle = higher xG",540,990,22,"#666");
+  text("xG "+D.team[0][0].toFixed(2),300,Y+60,36,HC,"center",true);text("xG "+D.team[1][0].toFixed(2),780,Y+60,36,AC,"center",true);
+});
+function index(p,m){for(var i=0;i<D.flow.length;i++){if(D.flow[i][0]===p&&D.flow[i][1]===m){return i;}}return D.flow.length-1;}
+var N=D.flow.length,HT=index(2,49);
+function tx(i){return 90+930*i/N;}
+function timeLabels(y){[[1,0,"0'"],[1,15,"15'"],[1,30,"30'"],[2,49,"HT"],[2,64,"60'"],[2,79,"75'"],[2,94,"90'"]].forEach(function(k){text(k[2],tx(index(k[0],k[1])),y,22,"#666");});}
+card("GAME MOMENTUM","momentum",860,function(){
+  var mid=450,half=170,bins=[],cur=null;
+  D.flow.forEach(function(f,i){if(!cur||cur.n===3||cur.p!==f[0]){cur={p:f[0],i:i,n:0,v:0};bins.push(cur);}cur.n++;cur.v+=f[2]-f[3];});
+  var max=0;bins.forEach(function(b){max=Math.max(max,Math.abs(b.v));});
+  bins.forEach(function(b){var h=half*Math.abs(b.v)/max;rect(tx(b.i)+2,b.v>0?mid-h:mid,930*b.n/N-4,h,b.v>0?HC:AC);});
+  line(90,mid,1020,mid,"#999");line(tx(HT),mid-half-20,tx(HT),mid+half+20,"#bbb");
+  text(D.ha+" on top",90,250,24,HC,"left",true);text(D.aa+" on top",90,660,24,AC,"left",true);
+  D.moments.forEach(function(m){var x=tx(index(m[1],m[2])+0.5),y=m[3]?mid+half+22:mid-half-22;
+    if(m[0]==="red"){rect(x-7,y-10,14,20,"#d8001c");}else{circ(x,y,9,C[m[3]]);}});
+  timeLabels(704);text("Net goals added (g+) in 3-minute blocks. Dot = goal, red = red card.",540,742,22,"#666");
+  text("Goalkeeper shot-stopping and handling are not timed.",540,776,20,"#666");
+});
+card("xG RACE","xg-race",800,function(){
+  var base=660,top=250,max=Math.max(2,Math.ceil(Math.max(D.team[0][0],D.team[1][0])*2)/2);
+  function yy(v){return base-(base-top)*v/max;}
+  for(var v=0;v<=max;v+=0.5){line(90,yy(v),1020,yy(v),"#e4e4e4");text(v.toFixed(1),76,yy(v)+7,20,"#666","right");}
+  line(tx(HT),top,tx(HT),base,"#bbb");
+  [0,1].forEach(function(s){
+    var sum=0,px=90,dots=[];g.strokeStyle=C[s];g.lineWidth=5;g.beginPath();g.moveTo(px,yy(0));
+    D.shots.filter(function(q){return q[0]===s;}).forEach(function(q){var x=tx(index(q[1],q[2]));g.lineTo(x,yy(sum));sum+=q[5];g.lineTo(x,yy(sum));if(q[7]){dots.push([x,yy(sum),q[9]]);}});
+    g.lineTo(1020,yy(sum));g.stroke();
+    dots.forEach(function(d,i){circ(d[0],d[1],10,C[s]);text(d[2],d[0]-16,d[1]-6-i*4,22,C[s],"right",true);});
+    text(D.team[s][0].toFixed(2),1020,yy(sum)-12,30,C[s],"right",true);
+  });
+  timeLabels(704);
+});
+card("TEAM COMPARISON","team-comparison",1080,function(){
+  [["Expected goals",0,2],["Shots",1,0],["Shots on target",2,0],["Possession %",3,0],["Passes",4,0],["Pass completion %",5,1],["Passes over expected",6,1],["Corners",7,0],["Fouls",8,0]].forEach(function(r,i){
+    var y=260+i*84,a=D.team[0][r[1]],b=D.team[1][r[1]];
+    text(r[0],540,y,28,"#555");text(a.toFixed(r[2]),60,y,34,HC,"left",true);text(b.toFixed(r[2]),1020,y,34,AC,"right",true);
+    if(r[1]!==6){var s=(a+b)?a/(a+b):0.5;rect(60,y+16,960*s-3,12,HC);rect(60+960*s+3,y+16,960*(1-s)-3,12,AC);}
+  });
+});
+card("DEFENSE: WHO BROKE UP PLAY","defense",1000,function(){
+  var lists=[0,1].map(function(s){return D.defs.filter(function(d){return d[0]===s;}).sort(function(a,b){return b[2]-a[2];});});
+  var max=0;lists.forEach(function(l){l.slice(0,7).forEach(function(d){max=Math.max(max,Math.abs(d[2]));});});
+  lists.forEach(function(l,s){
+    var x=s?570:60,n=0;l.forEach(function(d){n+=d[3];});
+    text([D.ha,D.aa][s]+": "+n+" actions",x,260,30,C[s],"left",true);
+    l.slice(0,7).forEach(function(d,j){var y=330+j*84;text(d[1],x,y,26,"#111","left");text((d[2]>0?"+":"")+d[2].toFixed(2),x+450,y,26,C[s],"right",true);
+      rect(x,y+14,450,10,"#eee");rect(x,y+14,450*Math.abs(d[2])/max,10,d[2]<0?"#999":C[s]);});
+  });
+  text("Interrupting goals added (g+), top seven per team",540,940,22,"#666");
+});
+});
+</script></body></html>
